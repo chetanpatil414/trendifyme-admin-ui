@@ -5,6 +5,7 @@ import Layout from '../components/layout/Layout';
 import Button from '../components/ui/Button';
 import { ToastContainer, ToastData } from '../components/ui/Toast';
 import BasicInfoSection from '../components/features/AddProduct/BasicInfoSection';
+import ProductDetailsSection from '../components/features/AddProduct/ProductDetailsSection';
 import VariantsSection from '../components/features/AddProduct/VariantsSection';
 import MediaUploadSection from '../components/features/AddProduct/MediaUploadSection';
 import ValueStockSection from '../components/features/AddProduct/ValueStockSection';
@@ -201,13 +202,16 @@ export default function AddProductPage() {
               onChange={(p) => setProduct(prev => ({ ...prev, ...p }))} 
             />
 
+            <ProductDetailsSection
+              data={product}
+              onChange={(p) => setProduct(prev => ({ ...prev, ...p }))}
+            />
+
             <VariantsSection 
               attributes={attributes}
               variants={variants}
               validation={validation}
               isStale={isStale}
-              material={""} // Material note state could be added to hook
-              onUpdateMaterial={() => {}}
               addAttribute={addAttribute}
               removeAttribute={removeAttribute}
               addAttributeValue={addAttributeValue}

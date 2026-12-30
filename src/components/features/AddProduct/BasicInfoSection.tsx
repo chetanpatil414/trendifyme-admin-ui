@@ -43,11 +43,11 @@ export default function BasicInfoSection({ data, onChange, errors }: BasicInfoSe
           hint="Use a clear, descriptive name that customers will search for"
         />
 
-        {/* Description */}
+        {/* Product Details */}
         <Textarea
           id="product-description"
-          label="Full Description"
-          placeholder="Describe features, specifications, materials, use cases, and what makes this product stand out..."
+          label="Product Details"
+          placeholder="Detailed product information shown in the Product Details accordion..."
           value={data.description || ''}
           onChange={update('description')}
           error={errors?.['description']}
