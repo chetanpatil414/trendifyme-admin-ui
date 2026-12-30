@@ -41,6 +41,7 @@ export interface Product {
   neck?: string;
   fabric?: string;
   patternCoverage?: string;
+  color?: string;
   productDisclaimer?: string;
   washCare?: string;
   manufacturingDetails?: string;

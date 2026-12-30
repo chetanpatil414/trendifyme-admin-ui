@@ -16,6 +16,7 @@ export const productInitialState: ProductState = {
     neck: '',
     fabric: '',
     patternCoverage: '',
+    color: '',
     productDisclaimer: '',
     washCare: '',
     manufacturingDetails: '',
