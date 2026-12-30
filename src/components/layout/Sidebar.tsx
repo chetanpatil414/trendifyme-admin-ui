@@ -24,6 +24,7 @@ const navItems: SidebarItem[] = [
 
 const websiteItems: SidebarItem[] = [
   { id: 'home-page', label: 'Home Page', icon: 'home', path: '/website/home' },
+  { id: 'navigation-bar', label: 'Navigation Bar', icon: 'menu', path: '/website/navigation' },
 ];
 
 const bottomItems: SidebarItem[] = [

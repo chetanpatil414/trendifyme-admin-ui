@@ -5,6 +5,7 @@ import Button from '../components/ui/Button';
 import Badge from '../components/ui/Badge';
 import { ToastContainer, ToastData } from '../components/ui/Toast';
 import ConfirmationModal from '../components/ui/ConfirmationModal';
+import Modal from '../components/ui/Modal';
 import BannerForm from '../components/features/HomeBanner/BannerForm';
 import { SECTION_LABELS } from '../components/features/HomeBanner/bannerFormConfig';
 import type { BannerFormData } from '../components/features/HomeBanner/bannerFormConfig';
@@ -159,26 +160,6 @@ function SectionGroup({
           )}
         </div>
       )}
-    </div>
-  );
-}
-
-// -----------------------------------------------------------------------
-// Modal wrapper
-// -----------------------------------------------------------------------
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[rgba(160,180,203,0.2)]">
-          <h2 className="text-base font-bold text-[#213447]">{title}</h2>
-          <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-[#edf4ff] flex items-center justify-center text-[#697d92]">
-            ✕
-          </button>
-        </div>
-        <div className="px-6 py-5">{children}</div>
-      </div>
     </div>
   );
 }
@@ -357,20 +338,20 @@ export default function HomePageManagement() {
 
   const editInitial = editTarget
     ? {
-        section: editTarget.section,
-        title: editTarget.title || '',
-        subtitle: editTarget.subtitle || '',
-        desktopImageUrl: editTarget.desktopImageUrl,
-        mobileImageUrl: editTarget.mobileImageUrl || '',
-        ctaText: editTarget.ctaText || '',
-        redirectUrl: editTarget.redirectUrl || '',
-        displayOrder: editTarget.displayOrder,
-        isActive: editTarget.isActive,
-        startDate: editTarget.startDate
-          ? editTarget.startDate.slice(0, 16)
-          : '',
-        endDate: editTarget.endDate ? editTarget.endDate.slice(0, 16) : '',
-      }
+      section: editTarget.section,
+      title: editTarget.title || '',
+      subtitle: editTarget.subtitle || '',
+      desktopImageUrl: editTarget.desktopImageUrl,
+      mobileImageUrl: editTarget.mobileImageUrl || '',
+      ctaText: editTarget.ctaText || '',
+      redirectUrl: editTarget.redirectUrl || '',
+      displayOrder: editTarget.displayOrder,
+      isActive: editTarget.isActive,
+      startDate: editTarget.startDate
+        ? editTarget.startDate.slice(0, 16)
+        : '',
+      endDate: editTarget.endDate ? editTarget.endDate.slice(0, 16) : '',
+    }
     : undefined;
 
   return (
