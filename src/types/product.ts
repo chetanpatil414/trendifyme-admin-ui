@@ -36,6 +36,14 @@ export interface Product {
   name: string;
   description: string;
   shortDescription?: string;
+  fit?: string;
+  occasion?: string;
+  neck?: string;
+  fabric?: string;
+  patternCoverage?: string;
+  productDisclaimer?: string;
+  washCare?: string;
+  manufacturingDetails?: string;
   slug?: string;
   categoryId: number;
   brand?: string;
