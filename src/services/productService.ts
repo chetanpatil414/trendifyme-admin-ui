@@ -83,3 +83,27 @@ export const getProducts = async ({ page = 0, size = 10, sort = [] }: GetProduct
     throw error;
   }
 };
+
+/** Search active products by name (for home section pickers). */
+export const searchProductsByName = async (
+  search: string,
+  page = 0,
+  size = 10
+): Promise<{ content: Array<Product & { id?: string | number; images?: string[]; price?: number }>; totalElements: number }> => {
+  const params = new URLSearchParams();
+  params.append('search', search.trim());
+  params.append('page', page.toString());
+  params.append('size', size.toString());
+
+  const response = await fetch(`${PUBLIC_API_URL}?${params.toString()}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(errorData?.message || `Product search failed with status ${response.status}`);
+  }
+
+  return response.json();
+};

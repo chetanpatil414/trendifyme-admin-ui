@@ -16,7 +16,6 @@ export interface BannerFormData {
 
 export const SECTION_OPTIONS = [
   { value: 'HERO', label: 'Hero' },
-  { value: 'TRENDING', label: 'Trending' },
   { value: 'CATEGORY', label: 'Category' },
   { value: 'NEW_ARRIVALS', label: 'New Arrivals' },
 ];

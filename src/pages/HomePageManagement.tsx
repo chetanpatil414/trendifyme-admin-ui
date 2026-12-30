@@ -15,7 +15,15 @@ import {
   deleteBanner,
   updateBannerStatus,
 } from '../services/bannerService';
+import {
+  getSectionProducts,
+  updateSectionProduct,
+  updateSectionProductStatus,
+  deleteSectionProduct,
+} from '../services/homeSectionProductService';
 import type { HomeBannerResponse, HomeSection } from '../types/homeBanner';
+import type { HomeSectionProductResponse } from '../types/homeSectionProduct';
+import TrendingProductsSection from '../components/features/HomeSectionProduct/TrendingProductsSection';
 import {
   Plus,
   Edit2,
@@ -27,7 +35,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-const SECTIONS: HomeSection[] = ['HERO', 'TRENDING', 'CATEGORY', 'NEW_ARRIVALS'];
+const BANNER_SECTIONS: HomeSection[] = ['HERO', 'CATEGORY', 'NEW_ARRIVALS'];
 
 // -----------------------------------------------------------------------
 // Helpers
@@ -180,13 +188,17 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 // -----------------------------------------------------------------------
 export default function HomePageManagement() {
   const [banners, setBanners] = useState<HomeBannerResponse[]>([]);
+  const [trendingProducts, setTrendingProducts] = useState<HomeSectionProductResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [trendingLoading, setTrendingLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
   // Modal state
   const [showAddModal, setShowAddModal] = useState(false);
   const [editTarget, setEditTarget] = useState<HomeBannerResponse | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<HomeBannerResponse | null>(null);
+  const [deleteProductTarget, setDeleteProductTarget] =
+    useState<HomeSectionProductResponse | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -208,8 +220,22 @@ export default function HomePageManagement() {
     }
   };
 
+  const loadTrendingProducts = async () => {
+    setTrendingLoading(true);
+    try {
+      const data = await getSectionProducts('TRENDING');
+      setTrendingProducts(data);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to load trending products';
+      addToast(message, 'error');
+    } finally {
+      setTrendingLoading(false);
+    }
+  };
+
   useEffect(() => {
     load();
+    loadTrendingProducts();
   }, []);
 
   const handleCreate = async (form: BannerFormData) => {
@@ -290,7 +316,38 @@ export default function HomePageManagement() {
     }
   };
 
-  const groupedBanners = SECTIONS.reduce<Record<HomeSection, HomeBannerResponse[]>>(
+  const handleToggleProductStatus = async (item: HomeSectionProductResponse) => {
+    try {
+      await updateSectionProductStatus(item.id, !item.isActive);
+      addToast(`Product ${!item.isActive ? 'activated' : 'deactivated'}.`, 'success');
+      await loadTrendingProducts();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update status';
+      addToast(message, 'error');
+    }
+  };
+
+  const handleUpdateProductOrder = async (
+    item: HomeSectionProductResponse,
+    newOrder: number
+  ) => {
+    await updateSectionProduct(item.id, { displayOrder: newOrder });
+  };
+
+  const handleDeleteProduct = async () => {
+    if (!deleteProductTarget) return;
+    try {
+      await deleteSectionProduct(deleteProductTarget.id);
+      addToast('Product removed from Trending.', 'success');
+      setDeleteProductTarget(null);
+      await loadTrendingProducts();
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to remove product';
+      addToast(message, 'error');
+    }
+  };
+
+  const groupedBanners = BANNER_SECTIONS.reduce<Record<HomeSection, HomeBannerResponse[]>>(
     (acc, section) => {
       acc[section] = banners.filter((b) => b.section === section);
       return acc;
@@ -335,19 +392,19 @@ export default function HomePageManagement() {
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-[#213447]">Home Page Management</h1>
           <p className="text-sm text-[#4e6175] mt-1">
-            Manage banners displayed across different sections of the home page.
+            Manage home page banners and trending product cards.
           </p>
         </div>
 
         {loading ? (
           <div className="space-y-4">
-            {SECTIONS.map((s) => (
+            {BANNER_SECTIONS.map((s) => (
               <div key={s} className="h-24 bg-white rounded-2xl animate-pulse" />
             ))}
           </div>
         ) : (
           <div className="space-y-4">
-            {SECTIONS.map((section) => (
+            {BANNER_SECTIONS.map((section) => (
               <SectionGroup
                 key={section}
                 section={section}
@@ -357,6 +414,15 @@ export default function HomePageManagement() {
                 onToggleStatus={handleToggleStatus}
               />
             ))}
+            <TrendingProductsSection
+              products={trendingProducts}
+              loading={trendingLoading}
+              onRefresh={loadTrendingProducts}
+              onToast={addToast}
+              onDeleteRequest={(item) => setDeleteProductTarget(item)}
+              onToggleStatus={handleToggleProductStatus}
+              onUpdateOrder={handleUpdateProductOrder}
+            />
           </div>
         )}
       </div>
@@ -395,6 +461,17 @@ export default function HomePageManagement() {
           confirmLabel="Delete"
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {deleteProductTarget && (
+        <ConfirmationModal
+          isOpen={true}
+          title="Remove from Trending"
+          message={`Remove "${deleteProductTarget.productName}" from the Trending section?`}
+          confirmLabel="Remove"
+          onConfirm={handleDeleteProduct}
+          onCancel={() => setDeleteProductTarget(null)}
         />
       )}
 
