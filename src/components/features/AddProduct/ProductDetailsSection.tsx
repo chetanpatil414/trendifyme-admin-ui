@@ -1,9 +1,11 @@
 // src/components/features/AddProduct/ProductDetailsSection.tsx
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Card, { CardHeader } from '../../ui/Card';
-import Input, { Textarea } from '../../ui/Input';
+import Input, { Select, Textarea, type SelectOption } from '../../ui/Input';
 import { ListChecks } from 'lucide-react';
 import { Product } from '../../../types/product';
+import { fetchAttributes } from '../../../services/attributeService';
 
 interface ProductDetailsSectionProps {
   data: Partial<Product>;
@@ -12,7 +14,40 @@ interface ProductDetailsSectionProps {
 }
 
 export default function ProductDetailsSection({ data, onChange, errors }: ProductDetailsSectionProps) {
-  const update = (field: keyof Product) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const [colorOptions, setColorOptions] = useState<SelectOption[]>([]);
+  const [loadingColors, setLoadingColors] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    fetchAttributes()
+      .then((attributes) => {
+        if (!active) return;
+        const colorAttr = attributes.find(
+          (attr) =>
+            attr.active !== false &&
+            (attr.name.toLowerCase() === 'color' || attr.displayName.toLowerCase() === 'color')
+        );
+        const options = (colorAttr?.options ?? [])
+          .filter((opt) => opt.active !== false)
+          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+          .map((opt) => ({
+            value: opt.displayValue || opt.value,
+            label: opt.displayValue || opt.value,
+          }));
+        setColorOptions(options);
+      })
+      .catch(() => {
+        if (active) setColorOptions([]);
+      })
+      .finally(() => {
+        if (active) setLoadingColors(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const update = (field: keyof Product) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     onChange({ ...data, [field]: e.target.value });
 
   return (
@@ -68,6 +103,24 @@ export default function ProductDetailsSection({ data, onChange, errors }: Produc
               onChange={update('patternCoverage')}
               error={errors?.['patternCoverage']}
             />
+            <div className="flex flex-col gap-1">
+              <Select
+                id="product-color"
+                label="Color"
+                placeholder={loadingColors ? 'Loading colors...' : 'Select a color'}
+                value={data.color || ''}
+                onChange={update('color')}
+                options={colorOptions}
+                error={errors?.['color']}
+                disabled={loadingColors}
+              />
+              <Link
+                to="/attributes"
+                className="text-xs font-medium text-[#0058cd] hover:underline self-end"
+              >
+                Manage colors in Attributes →
+              </Link>
+            </div>
           </div>
         </div>
 

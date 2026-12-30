@@ -76,6 +76,7 @@ export const mapToApiPayload = (
       neck: product.neck || '',
       fabric: product.fabric || '',
       patternCoverage: product.patternCoverage || '',
+      color: product.color?.trim() || '',
       productDisclaimer: product.productDisclaimer || '',
       washCare: product.washCare || '',
       manufacturingDetails: product.manufacturingDetails || '',
