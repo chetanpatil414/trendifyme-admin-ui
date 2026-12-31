@@ -5,6 +5,7 @@ import Card, { CardHeader } from '../../ui/Card';
 import Input, { Select, Textarea, type SelectOption } from '../../ui/Input';
 import { ListChecks } from 'lucide-react';
 import { Product } from '../../../types/product';
+import type { AttributeApi } from '../../../types/attribute';
 import { fetchAttributes } from '../../../services/attributeService';
 
 interface ProductDetailsSectionProps {
@@ -13,34 +14,43 @@ interface ProductDetailsSectionProps {
   errors?: Record<string, string>;
 }
 
+function extractAttributeOptions(attributes: AttributeApi[], attributeKey: string): SelectOption[] {
+  const target = attributeKey.toLowerCase();
+  const matchedAttr = attributes.find(
+    (attr) =>
+      attr.active !== false &&
+      (attr.name.toLowerCase() === target || attr.displayName.toLowerCase() === target)
+  );
+  return (matchedAttr?.options ?? [])
+    .filter((opt) => opt.active !== false)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map((opt) => ({
+      value: opt.displayValue || opt.value,
+      label: opt.displayValue || opt.value,
+    }));
+}
+
 export default function ProductDetailsSection({ data, onChange, errors }: ProductDetailsSectionProps) {
   const [colorOptions, setColorOptions] = useState<SelectOption[]>([]);
-  const [loadingColors, setLoadingColors] = useState(true);
+  const [fitOptions, setFitOptions] = useState<SelectOption[]>([]);
+  const [loadingAttributes, setLoadingAttributes] = useState(true);
 
   useEffect(() => {
     let active = true;
     fetchAttributes()
       .then((attributes) => {
         if (!active) return;
-        const colorAttr = attributes.find(
-          (attr) =>
-            attr.active !== false &&
-            (attr.name.toLowerCase() === 'color' || attr.displayName.toLowerCase() === 'color')
-        );
-        const options = (colorAttr?.options ?? [])
-          .filter((opt) => opt.active !== false)
-          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-          .map((opt) => ({
-            value: opt.displayValue || opt.value,
-            label: opt.displayValue || opt.value,
-          }));
-        setColorOptions(options);
+        setColorOptions(extractAttributeOptions(attributes, 'color'));
+        setFitOptions(extractAttributeOptions(attributes, 'fit'));
       })
       .catch(() => {
-        if (active) setColorOptions([]);
+        if (active) {
+          setColorOptions([]);
+          setFitOptions([]);
+        }
       })
       .finally(() => {
-        if (active) setLoadingColors(false);
+        if (active) setLoadingAttributes(false);
       });
     return () => {
       active = false;
@@ -63,14 +73,24 @@ export default function ProductDetailsSection({ data, onChange, errors }: Produc
         <div>
           <h3 className="text-sm font-semibold text-[#213447] mb-4">Key Highlights</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              id="product-fit"
-              label="Fit"
-              placeholder="e.g. Oversized Fit"
-              value={data.fit || ''}
-              onChange={update('fit')}
-              error={errors?.['fit']}
-            />
+            <div className="flex flex-col gap-1">
+              <Select
+                id="product-fit"
+                label="Fit"
+                placeholder={loadingAttributes ? 'Loading fits...' : 'Select a fit'}
+                value={data.fit || ''}
+                onChange={update('fit')}
+                options={fitOptions}
+                error={errors?.['fit']}
+                disabled={loadingAttributes}
+              />
+              <Link
+                to="/attributes"
+                className="text-xs font-medium text-[#0058cd] hover:underline self-end"
+              >
+                Manage fits in Attributes →
+              </Link>
+            </div>
             <Input
               id="product-occasion"
               label="Occasion"
@@ -107,12 +127,12 @@ export default function ProductDetailsSection({ data, onChange, errors }: Produc
               <Select
                 id="product-color"
                 label="Color"
-                placeholder={loadingColors ? 'Loading colors...' : 'Select a color'}
+                placeholder={loadingAttributes ? 'Loading colors...' : 'Select a color'}
                 value={data.color || ''}
                 onChange={update('color')}
                 options={colorOptions}
                 error={errors?.['color']}
-                disabled={loadingColors}
+                disabled={loadingAttributes}
               />
               <Link
                 to="/attributes"
