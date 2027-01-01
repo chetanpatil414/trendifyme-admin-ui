@@ -1,7 +1,9 @@
 import type { HomeBannerResponse, HomePageResponse } from '../types/homeBanner';
 
-const ADMIN_API_URL = 'http://localhost:8080/api/v1/admin/home/banners';
-const PUBLIC_API_URL = 'http://localhost:8080/api/v1/home';
+import { API_BASE_URL } from '../config/api';
+
+const ADMIN_API_URL = `${API_BASE_URL}/api/v1/admin/home/banners`;
+const PUBLIC_API_URL = `${API_BASE_URL}/api/v1/home`;
 
 export interface HomeBannerCreatePayload {
   section: string;

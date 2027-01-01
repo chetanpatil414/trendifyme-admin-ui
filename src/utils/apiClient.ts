@@ -1,4 +1,6 @@
-export const ADMIN_API_BASE_URL = 'http://localhost:8080/api/v1/admin';
+import { API_BASE_URL } from '../config/api';
+
+export const ADMIN_API_BASE_URL = `${API_BASE_URL}/api/v1/admin`;
 
 async function parseErrorMessage(response: Response, fallbackMessage: string): Promise<string> {
   const err = await response.json().catch(() => null);
