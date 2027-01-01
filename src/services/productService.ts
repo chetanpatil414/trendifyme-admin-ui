@@ -1,8 +1,10 @@
 import { MappedPayload } from '../utils/payloadMapper';
 import { Product } from '../types/product';
 
-const ADMIN_API_URL = 'http://localhost:8080/api/admin';
-const PUBLIC_API_URL = 'http://localhost:8080/api/v1/products';
+import { API_BASE_URL } from '../config/api';
+
+const ADMIN_API_URL = `${API_BASE_URL}/api/admin`;
+const PUBLIC_API_URL = `${API_BASE_URL}/api/v1/products`;
 
 export interface GetProductsParams {
   page?: number;

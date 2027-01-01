@@ -5,7 +5,9 @@ import type {
 } from '../types/homeSectionProduct';
 import type { HomeSection } from '../types/homeBanner';
 
-const ADMIN_API_URL = 'http://localhost:8080/api/v1/admin/home/section-products';
+import { API_BASE_URL } from '../config/api';
+
+const ADMIN_API_URL = `${API_BASE_URL}/api/v1/admin/home/section-products`;
 
 export const getSectionProducts = async (
   section?: HomeSection

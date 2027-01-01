@@ -1,6 +1,7 @@
 import { AttributeApi } from '../types/attribute';
+import { API_BASE_URL as BASE_URL } from '../config/api';
 
-const API_BASE_URL = 'http://localhost:8080/api';
+const API_BASE_URL = `${BASE_URL}/api`;
 
 export const fetchAttributes = async (): Promise<AttributeApi[]> => {
   const response = await fetch(`${API_BASE_URL}/attributes`);
