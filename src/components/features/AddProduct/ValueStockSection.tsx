@@ -22,11 +22,7 @@ interface ValueStockSectionProps {
 }
 
 const currencyOptions = [
-  { value: 'USD', label: '$ USD' },
-  { value: 'EUR', label: '€ EUR' },
-  { value: 'GBP', label: '£ GBP' },
   { value: 'INR', label: '₹ INR' },
-  { value: 'JPY', label: '¥ JPY' },
 ];
 
 export default function ValueStockSection({ data, onChange, errors, hasVariants = false }: ValueStockSectionProps) {
@@ -56,7 +52,7 @@ export default function ValueStockSection({ data, onChange, errors, hasVariants 
             id="currency"
             label="Currency"
             options={currencyOptions}
-            value={data.currency || 'USD'}
+            value="INR"
             onChange={update('currency')}
           />
           <Input
@@ -65,7 +61,7 @@ export default function ValueStockSection({ data, onChange, errors, hasVariants 
             required
             type="number"
             placeholder="0.00"
-            prefix={data.currency === 'EUR' ? '€' : data.currency === 'GBP' ? '£' : data.currency === 'INR' ? '₹' : '$'}
+            prefix="₹"
             value={data.price || ''}
             onChange={update('price')}
             error={errors?.['price']}
@@ -75,7 +71,7 @@ export default function ValueStockSection({ data, onChange, errors, hasVariants 
             label="Compare Price"
             type="number"
             placeholder="0.00"
-            prefix={data.currency === 'EUR' ? '€' : data.currency === 'GBP' ? '£' : data.currency === 'INR' ? '₹' : '$'}
+            prefix="₹"
             value={data.comparePrice || ''}
             onChange={update('comparePrice')}
             error={errors?.['comparePrice']}
